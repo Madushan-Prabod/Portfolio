@@ -521,58 +521,39 @@ document.addEventListener('DOMContentLoaded', () => {
     starfield.rotation.y = elapsedTime * 0.02;
     starfield.rotation.x = elapsedTime * 0.01;
 
-    // --- Timeline Transform Interpolation ---
-    // Keyframes across 7 main scroll landmarks:
-    // 0.00: Hero (Right)
-    // 0.16: About (Left)
-    // 0.33: Journey (Right)
-    // 0.50: Skills (Left)
-    // 0.66: Projects (Right)
-    // 0.83: Research (Left)
-    // 1.00: Contact (Center Close-up)
+    // --- Timeline Transform Interpolation Across All 8 Sections ---
+    // Section landmarks:
+    // 0: #hero (Right, X = 1.8)
+    // 1: #about (Left, X = -2.1, rotY = 180°)
+    // 2: #journey (Right, X = 1.8)
+    // 3: #skills (Left, X = -2.1, rotY = 180°)
+    // 4: #projects (Right, X = 1.8)
+    // 5: #research (Left, X = -2.1, rotY = 180°)
+    // 6: #certs (Right, X = 1.8)
+    // 7: #contact (Center Close-up, X = 0, Z = 1.8)
 
-    let targetX = 1.6;
-    let targetY = -0.7;
-    let targetZ = 0;
-    let targetRotY = 0;
+    const sectionConfigs = [
+      { x: 1.4, y: -0.65, z: 0.2, rotY: 0 },            // Hero (Right)
+      { x: -1.35, y: -0.55, z: 0.4, rotY: Math.PI },   // About (Left, 180° Rotated)
+      { x: 1.4, y: -0.65, z: 0.2, rotY: 0 },            // Journey (Right)
+      { x: -1.35, y: -0.55, z: 0.4, rotY: Math.PI },   // Skills (Left, 180° Rotated)
+      { x: 1.4, y: -0.65, z: 0.2, rotY: 0 },            // Projects/Work (Right)
+      { x: -1.35, y: -0.55, z: 0.4, rotY: Math.PI },   // Research (Left, 180° Rotated)
+      { x: 1.4, y: -0.65, z: 0.2, rotY: 0 },            // Certs (Right)
+      { x: 0.0, y: -0.4, z: 1.8, rotY: 0 }             // Contact (Center Close-up)
+    ];
 
-    if (scrollProgress <= 0.16) {
-      const p = scrollProgress / 0.16;
-      targetX = THREE.MathUtils.lerp(1.6, -1.8, p);
-      targetY = THREE.MathUtils.lerp(-0.7, -0.6, p);
-      targetZ = THREE.MathUtils.lerp(0, 0.4, p);
-      targetRotY = THREE.MathUtils.lerp(0, Math.PI, p); // Rotate 180 deg for About (Left) -> points right towards content card
-    } else if (scrollProgress <= 0.33) {
-      const p = (scrollProgress - 0.16) / 0.17;
-      targetX = THREE.MathUtils.lerp(-1.8, 1.5, p);
-      targetY = THREE.MathUtils.lerp(-0.6, -0.65, p);
-      targetZ = THREE.MathUtils.lerp(0.4, 0.1, p);
-      targetRotY = THREE.MathUtils.lerp(Math.PI, 0, p); // Rotate back to 0 deg for Journey (Right) -> points left towards content card
-    } else if (scrollProgress <= 0.50) {
-      const p = (scrollProgress - 0.33) / 0.17;
-      targetX = THREE.MathUtils.lerp(1.5, -1.6, p);
-      targetY = THREE.MathUtils.lerp(-0.65, -0.6, p);
-      targetZ = THREE.MathUtils.lerp(0.1, 0.3, p);
-      targetRotY = THREE.MathUtils.lerp(0, Math.PI, p); // Rotate 180 deg for Skills (Left) -> points right towards content card
-    } else if (scrollProgress <= 0.66) {
-      const p = (scrollProgress - 0.50) / 0.16;
-      targetX = THREE.MathUtils.lerp(-1.6, 1.7, p);
-      targetY = THREE.MathUtils.lerp(-0.6, -0.7, p);
-      targetZ = THREE.MathUtils.lerp(0.3, 0, p);
-      targetRotY = THREE.MathUtils.lerp(Math.PI, 0, p); // Rotate back to 0 deg for Projects (Right) -> points left towards content card
-    } else if (scrollProgress <= 0.83) {
-      const p = (scrollProgress - 0.66) / 0.17;
-      targetX = THREE.MathUtils.lerp(1.7, -1.7, p);
-      targetY = THREE.MathUtils.lerp(-0.7, -0.6, p);
-      targetZ = THREE.MathUtils.lerp(0, 0.4, p);
-      targetRotY = THREE.MathUtils.lerp(0, Math.PI, p); // Rotate 180 deg for Research (Left) -> points right towards content card
-    } else {
-      const p = (scrollProgress - 0.83) / 0.17;
-      targetX = THREE.MathUtils.lerp(-1.7, 0, p);
-      targetY = THREE.MathUtils.lerp(-0.6, -0.4, p);
-      targetZ = THREE.MathUtils.lerp(0.4, 2.2, p); // Move close to camera
-      targetRotY = THREE.MathUtils.lerp(Math.PI, 0, p); // Rotate back to 0 deg for Contact (Center close-up)
-    }
+    const scaledProgress = Math.min(6.999, Math.max(0, scrollProgress * 7));
+    const secIndex = Math.floor(scaledProgress);
+    const p = scaledProgress - secIndex;
+
+    const fromCfg = sectionConfigs[secIndex];
+    const toCfg = sectionConfigs[secIndex + 1];
+
+    let targetX = THREE.MathUtils.lerp(fromCfg.x, toCfg.x, p);
+    let targetY = THREE.MathUtils.lerp(fromCfg.y, toCfg.y, p);
+    let targetZ = THREE.MathUtils.lerp(fromCfg.z, toCfg.z, p);
+    let targetRotY = THREE.MathUtils.lerp(fromCfg.rotY, toCfg.rotY, p);
 
     // Apply smooth position lerp
     characterGroup.position.x += (targetX - characterGroup.position.x) * 0.05;
@@ -702,13 +683,49 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Contact Form Submission Handler
+  // Formspree Asynchronous Submission Handler
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      showToast('Thank you for reaching out! Your message has been sent.');
-      contactForm.reset();
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn ? submitBtn.innerHTML : 'Send Message 🚀';
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Sending... ⏳</span>';
+      }
+
+      const formData = new FormData(contactForm);
+
+      try {
+        const response = await fetch('https://formspree.io/f/mojgkobq', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          showToast('Thank you! Your message has been sent successfully. 🚀');
+          contactForm.reset();
+        } else {
+          const data = await response.json();
+          if (data && data.errors) {
+            showToast(data.errors.map(err => err.message).join(', '));
+          } else {
+            showToast('Oops! There was a problem submitting your message.');
+          }
+        }
+      } catch (error) {
+        showToast('Network error! Please check your connection.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
     });
   }
 

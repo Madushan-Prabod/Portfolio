@@ -296,7 +296,7 @@ nav.scrolled {
 }
 
 .glass-card.wide-card {
-  max-width: 920px;
+  max-width: 800px;
 }
 
 .glass-card.full-width {
@@ -920,47 +920,70 @@ p {
   transform: translateY(-2px);
 }
 
-/* Glass Form */
+/* Glass Form & Mobile Responsiveness */
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1.25rem;
+  width: 100%;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
+  width: 100%;
 }
 
 .form-group label {
   font-size: 0.85rem;
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .form-control {
   width: 100%;
+  min-height: 48px; /* WCAG 48px minimum touch target */
   padding: 0.85rem 1.1rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
   color: var(--text-bright);
   font-family: var(--font-sans);
-  font-size: 0.95rem;
+  font-size: 1rem; /* 16px font prevents iOS mobile browser auto-zoom */
+  line-height: 1.5;
   transition: all var(--transition-fast);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-control::placeholder {
+  color: rgba(148, 163, 184, 0.5);
 }
 
 .form-control:focus {
   outline: none;
-  border-color: var(--accent-indigo);
-  background: rgba(99, 102, 241, 0.05);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+  border-color: var(--accent-cyan);
+  background: rgba(99, 102, 241, 0.08);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
 }
 
 textarea.form-control {
   resize: vertical;
-  min-height: 120px;
+  min-height: 130px;
+  line-height: 1.6;
+}
+
+.contact-form .btn {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
 }
 
 /* Toast Notifications */
@@ -1118,8 +1141,71 @@ footer {
     grid-template-columns: 1fr;
   }
   
-  .ref-grid {
+  .contact-grid {
     grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .glass-card {
+    padding: 2.25rem 1.5rem !important;
+  }
+
+  .contact-detail-card {
+    padding: 1rem;
+    gap: 0.85rem;
+  }
+
+  .contact-detail-card .contact-text span {
+    font-size: 0.9rem;
+    word-break: break-all;
+  }
+
+  .social-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  .social-btn {
+    justify-content: center;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.82rem;
+    width: 100%;
+  }
+
+  .toast-container {
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+  }
+
+  .toast {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  section {
+    padding: 4.5rem 4%;
+  }
+
+  .glass-card {
+    padding: 1.5rem 1rem !important;
+    border-radius: var(--radius-md);
+  }
+
+  .contact-detail-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .social-links {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-form .btn {
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
   }
 }
 
